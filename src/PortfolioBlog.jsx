@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 
+const CONTACT_EMAIL = 'manu.080bct37@acem.edu.np';
+
 const PortfolioBlog = () => {
   const [currentPage, setCurrentPage] = useState('index');
   const [selectedBlog, setSelectedBlog] = useState(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -113,8 +116,14 @@ const PortfolioBlog = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    alert('Thank you for your message! I will get back to you soon.');
-    setFormData({ name: '', email: '', subject: '', message: '', rating: '' });
+    // There is no server: hand the message to the visitor's email app.
+    // The fields are kept, so nothing is lost if no email app opens.
+    const { name, email, subject, message, rating } = formData;
+    const lines = [message, '', `From: ${name} <${email}>`];
+    if (rating) lines.push(`Rating: ${['Poor', 'Fair', 'Good', 'Excellent'][rating - 1]}`);
+    window.location.assign(
+      `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`
+    );
   };
 
   const renderHero = () => (
@@ -336,7 +345,7 @@ const PortfolioBlog = () => {
               </div>
             </div>
 
-            <div>
+            <form onSubmit={handleSubmit}>
               <div className="row">
                 <div className="col-md-6 mb-3">
                   <label htmlFor="name" className="form-label">Name</label>
@@ -366,8 +375,9 @@ const PortfolioBlog = () => {
                   ))}
                 </div>
               </div>
-              <button type="button" onClick={handleSubmit} className="btn btn-primary">Send Message</button>
-            </div>
+              <button type="submit" className="btn btn-primary">Send Message</button>
+              <p className="form-text">Opens your email app with the message filled in.</p>
+            </form>
           </div>
         </div>
       </div>
@@ -448,7 +458,6 @@ const PortfolioBlog = () => {
   return (
     <div style={{minHeight: '100vh', display: 'flex', flexDirection: 'column'}}>
       <style>{`
-        @import url('https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css');
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
         .navbar { box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
         .card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
@@ -464,10 +473,10 @@ const PortfolioBlog = () => {
       <nav className="navbar navbar-expand-lg navbar-light bg-white sticky-top">
         <div className="container">
           <a className="navbar-brand fw-bold" href="#" onClick={(e) => { e.preventDefault(); setCurrentPage('index'); window.scrollTo(0, 0); }}>Manu.dev</a>
-          <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <button className="navbar-toggler" type="button" aria-controls="navbarNav" aria-expanded={menuOpen} aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}>
             <span className="navbar-toggler-icon"></span>
           </button>
-          <div className="collapse navbar-collapse" id="navbarNav">
+          <div className={`collapse navbar-collapse ${menuOpen ? 'show' : ''}`} id="navbarNav" onClick={() => setMenuOpen(false)}>
             <ul className="navbar-nav ms-auto">
               <li className="nav-item">
                 <a className={`nav-link ${currentPage === 'index' ? 'active' : ''}`} href="#" onClick={(e) => { e.preventDefault(); setCurrentPage('index'); window.scrollTo(0, 0); }}>Home</a>
